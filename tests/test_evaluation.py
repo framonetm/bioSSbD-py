@@ -9,7 +9,7 @@ from conftest import CA, CO, L
 S2_DIMENSIONS = {
     "Risk & reliability": [4.39, 3.0, 2.0],
     "Inherent safety": [4.29, 3.0, 1.86],
-    "Environmental": [4.0, 4.5, 1.5],
+    "Environmental context": [4.0, 4.5, 1.5],
     "Economic": [4.67, 3.33, 2.33],
     "Social": [4.25, 3.25, 2.25],
 }
@@ -40,7 +40,7 @@ def test_aggregation_methods_match_s2(ev):
 
 
 def test_environmental_weight_threshold_matches_s2(ev):
-    assert ev.weight_threshold("Environmental") == pytest.approx(0.715, abs=0.002)
+    assert ev.weight_threshold("Environmental context") == pytest.approx(0.715, abs=0.002)
 
 
 def test_dashboard_pareto_and_tradeoffs(ev):

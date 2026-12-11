@@ -53,8 +53,12 @@ class Evaluation:
 
     # -- construction -----------------------------------------------------
     @classmethod
-    def from_system(cls, system: SSbDSystem, specs: list[IndicatorSpec] | None = None) -> "Evaluation":
-        """Build from the alternatives' indicators; specs default to ``system.indicator_specs``."""
+    def from_system(cls, system: SSbDSystem, specs: list[IndicatorSpec] | None = None,
+                    case: str | None = None) -> "Evaluation":
+        """Build from the alternatives' indicators; specs default to ``system.indicator_specs``.
+
+        ``case`` names a sensitivity case of the system whose values replace the base ones.
+        """
         specs = specs if specs is not None else system.indicator_specs
         if not specs:
             raise ValueError("No indicator specs given and none declared in the system")
@@ -65,9 +69,28 @@ class Evaluation:
                 rows[alt.name][k] = dp.value
                 if isinstance(dp, DataPoint) and dp.has_range:
                     ranges[(alt.name, k)] = (dp.low, dp.high)
+        if case is not None:
+            for alt, vals in system.get_sensitivity_case(case).values.items():
+                for k, v in vals.items():
+                    rows[alt][k] = v
+                    ranges.pop((alt, k), None)
         df = pd.DataFrame.from_dict(rows, orient="index")
         df = df[[s.name for s in specs if s.name in df.columns]]
         return cls(df, [s for s in specs if s.name in df.columns], system.criteria, ranges)
+
+    def with_values(self, overrides: dict[str, dict[str, float]]) -> "Evaluation":
+        """A copy in which ``overrides[alternative][indicator]`` replace the current values."""
+        values = self.values.copy()
+        ranges = dict(self.ranges)
+        for alt, vals in overrides.items():
+            if alt not in values.index:
+                raise KeyError(f"Unknown alternative '{alt}'")
+            for k, v in vals.items():
+                if k not in values.columns:
+                    raise KeyError(f"Unknown indicator '{k}'")
+                values.at[alt, k] = float(v)
+                ranges.pop((alt, k), None)
+        return Evaluation(values, list(self.specs.values()), self.criteria, ranges)
 
     @property
     def alternatives(self) -> list[str]:
@@ -221,14 +244,20 @@ class Evaluation:
     def robustness(self, n: int = 10_000, method: str = "weighted_sum",
                    perturb_scores: bool = True, perturb_weights: bool = False,
                    dimension_weights: dict[str, float] | None = None,
-                   within_concentration: float = 20.0, seed: int | None = 2026,
+                   within_concentration: float | dict[str, float | None] = 20.0, seed: int | None = 2026,
                    output_range=(1.0, 5.0)) -> RobustnessResult:
         """Monte Carlo propagation of score and weight uncertainty (vectorised).
 
         - ordinal indicators: +-1 step with probabilities 0.25/0.5/0.25, clipped to the scale
         - indicators with a (low, high) range: uniform draw within the range
         - weights: Dirichlet within dimensions (centred on base weights, concentration
-          ``within_concentration``) and flat Dirichlet across dimensions
+          ``within_concentration``) and flat Dirichlet across dimensions.
+          ``within_concentration`` may be a mapping per dimension; a dimension that is
+          missing from it or mapped to ``None`` gets a flat Dirichlet (all alphas 1),
+          as in Supplementary Material S2 of the AcoD study.
+
+        ``RobustnessResult.p_order(*order)`` gives the share of draws that keep a full
+        ranking; ``rank_acceptability`` the share of each rank per alternative.
         """
         rng = np.random.default_rng(seed)
         alts, dims = self.alternatives, self.dimensions
@@ -263,7 +292,14 @@ class Evaluation:
             for d in range(nd):
                 m = dim_idx == d
                 if m.sum() > 1:
-                    alpha = within_concentration * w_base[m] / w_base[m].sum()
+                    if isinstance(within_concentration, dict):
+                        conc = within_concentration.get(dims[d])
+                    else:
+                        conc = within_concentration
+                    if conc is None:
+                        alpha = np.ones(int(m.sum()))
+                    else:
+                        alpha = conc * w_base[m] / w_base[m].sum()
                     W[:, m] = rng.dirichlet(alpha, size=n)
         M = np.zeros((ni, nd))
         M[np.arange(ni), dim_idx] = 1.0

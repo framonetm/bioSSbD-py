@@ -3,8 +3,8 @@ message: "If you use bioSSbD-py, please cite it as below."
 type: software
 abstract: "Open-source Python toolbox with a step-by-step graphical interface for Safe-and-Sustainable-by-Design (SSbD) assessment of process-based and bio-based systems, following the revised European Commission SSbD framework: scoping, safety, environmental and socio-economic assessment, non-aggregated evaluation with robustness analysis, and documentation."
 title: "bioSSbD-py: an open-source toolbox for Safe-and-Sustainable-by-Design assessment of process-based and bio-based systems"
-version: 0.2.0
-date-released: 2026-11-17
+version: 0.3.0
+date-released: 2026-12-11
 license: MIT
 authors:
   - family-names: Ramonet
@@ -22,11 +22,26 @@ references:
     year: 2026
     doi: 10.1002/bbb.70178
   - type: article
-    title: "Safe-and-Sustainable-by-Design of Anaerobic Co-Digestion Systems: Integrating Risk, Reliability, and Life Cycle Sustainability"
+    title: "Safe-and-Sustainable-by-Design screening of anaerobic co-digestion of dairy, cocoa and coffee residues with manure"
     authors:
       - {family-names: Ramonet, given-names: Fernando}
       - {family-names: Cabeza, given-names: Camila}
       - {family-names: Vance, given-names: Charlene}
       - {family-names: Cabeza, given-names: Iván}
-    journal: "SSRN preprint (not peer reviewed)"
+    journal: "Bioresource Technology Reports (under review); earlier version as SSRN preprint"
     url: "https://ssrn.com/abstract=6963863"
+  - type: conference-paper
+    title: "Promoting safe operations in biorefineries: a comprehensive safe and sustainable-by-design framework"
+    authors:
+      - {family-names: Ramonet, given-names: Fernando}
+      - {family-names: Cabrera-Gonzalez, given-names: Mayuki}
+      - {family-names: Harasek, given-names: Michael}
+    collection-title: "Proceedings of the 33rd European Biomass Conference and Exhibition"
+    year: 2025
+    doi: 10.5071/33rdEUBCE2025-3DO.1.3
+  - type: thesis
+    title: "Circular bioeconomy applications in chemical engineering"
+    authors: [{family-names: Ramonet Marques, given-names: Fernando}]
+    institution: {name: "Technische Universität Wien"}
+    year: 2023
+    doi: 10.34726/hss.2023.113861

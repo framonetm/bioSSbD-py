@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from .dataquality import DataPoint, as_datapoint
 from .hazards import PROCESS_HAZARDS, classify_h, get_substance
+from .lca_inventory import InventoryItem
 from .safety.risk import RiskItem
 from .specs import IndicatorSpec
 
@@ -134,6 +135,8 @@ class Alternative(BaseModel):
     units: list[Unit] = Field(default_factory=list)
     risks: list[RiskItem] = Field(default_factory=list)
     indicators: dict[str, DataPoint] = Field(default_factory=dict)
+    #: life-cycle inventory per functional unit (background processes, e.g. openLCA ids)
+    inventory: list[InventoryItem] = Field(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
@@ -142,6 +145,27 @@ class Alternative(BaseModel):
             data = dict(data)
             data["indicators"] = {k: as_datapoint(v) for k, v in data["indicators"].items()}
         return data
+
+
+class SensitivityCase(BaseModel):
+    """A named set of indicator values that replace the base values of some alternatives.
+
+    Used for model or scenario alternatives that change a few indicators only, e.g. the
+    consequential instead of the attributional (cut-off) LCA model::
+
+        sensitivity_cases:
+          - name: consequential
+            description: Grid criterion rewards displacing a carbon-intensive grid
+            source: Ramonet et al. (2026), Table 11
+            values:
+              Cacao husk + manure: {GHG score (grid intensity): 1}
+              Coffee husk + manure: {GHG score (grid intensity): 5}
+    """
+
+    name: str
+    description: str = ""
+    source: str = ""
+    values: dict[str, dict[str, float]] = Field(default_factory=dict)
 
 
 class SSbDSystem(BaseModel):
@@ -157,6 +181,7 @@ class SSbDSystem(BaseModel):
     criteria: list[Criterion] = Field(default_factory=list)
     indicator_specs: list[IndicatorSpec] = Field(default_factory=list)
     alternatives: list[Alternative] = Field(default_factory=list)
+    sensitivity_cases: list[SensitivityCase] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_references(self) -> "SSbDSystem":
@@ -180,7 +205,22 @@ class SSbDSystem(BaseModel):
         for a in self.assessments:
             if a.stage != "all" and a.stage not in stage_names:
                 raise ValueError(f"Assessment refers to unknown stage '{a.stage}'")
+        alt_names = {a.name for a in self.alternatives}
+        spec_names = {s.name for s in self.indicator_specs}
+        for c in self.sensitivity_cases:
+            for alt, vals in c.values.items():
+                if alt not in alt_names:
+                    raise ValueError(f"Sensitivity case '{c.name}' refers to unknown alternative '{alt}'")
+                for k in vals:
+                    if spec_names and k not in spec_names:
+                        raise ValueError(f"Sensitivity case '{c.name}' refers to unknown indicator '{k}'")
         return self
+
+    def get_sensitivity_case(self, name: str) -> SensitivityCase:
+        for c in self.sensitivity_cases:
+            if c.name == name:
+                return c
+        raise KeyError(f"No sensitivity case '{name}'. Known: {[c.name for c in self.sensitivity_cases]}")
 
     # -- helpers ------------------------------------------------------------
     def get_alternative(self, name: str) -> Alternative:

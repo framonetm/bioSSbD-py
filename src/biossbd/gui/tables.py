@@ -12,6 +12,7 @@ from typing import Any
 
 import pandas as pd
 
+from .. import lca_inventory as inv
 from ..scoping import SSbDSystem
 
 SHARED = "(shared)"
@@ -135,6 +136,9 @@ def system_to_tables(system: SSbDSystem) -> dict[str, Any]:
         "risks": pd.DataFrame(risks, columns=RISK_COLS),
         "indicators": ind,
         "indicator_meta": meta,
+        "inventory": inv.lines_to_frame(inv.lines_from_system(system)),
+        # not edited in the GUI, kept so that a round trip does not lose them
+        "sensitivity_cases": [c.model_dump(exclude_defaults=True) for c in system.sensitivity_cases],
     }
 
 
@@ -215,6 +219,7 @@ def tables_to_dict(t: dict[str, Any]) -> dict:
 
     ind: pd.DataFrame = t["indicators"]
     meta = t.get("indicator_meta", {})
+    inventory = inv.lines_from_frame(t["inventory"]) if t.get("inventory") is not None else []
     risks = _records(t["risks"])
     alts = []
     for r in _records(t["alternatives"]):
@@ -222,7 +227,7 @@ def tables_to_dict(t: dict[str, Any]) -> dict:
         a = {"name": name, "description": _str(r.get("description")),
              "substances": [sub(x) for x in subs if _str(x.get("alternative")) == name],
              "units": [unit(x) for x in units if _str(x.get("alternative")) == name],
-             "risks": [], "indicators": {}}
+             "risks": [], "indicators": {}, "inventory": inv.items_for(inventory, name)}
         for x in risks:
             if _str(x.get("alternative")) != name:
                 continue
@@ -240,6 +245,8 @@ def tables_to_dict(t: dict[str, Any]) -> dict:
                     a["indicators"][k] = dp
         alts.append(a)
     d["alternatives"] = alts
+    if t.get("sensitivity_cases"):
+        d["sensitivity_cases"] = t["sensitivity_cases"]
     return d
 
 

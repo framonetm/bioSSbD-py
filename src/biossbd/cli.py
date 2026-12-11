@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("file", help="SSbD system YAML file")
         if name == "scope":
             sp.add_argument("--alternative", "-a", default=None)
+        if name == "evaluate":
+            sp.add_argument("--case", default=None, help="name of a sensitivity case in the file")
         if name == "dossier":
             sp.add_argument("--output", "-o", default="ssbd_dossier.md")
             sp.add_argument("--no-mcda", action="store_true")
@@ -48,7 +50,9 @@ def main(argv: list[str] | None = None) -> int:
                   f"high-risk units={len(k.high_risk_units)}")
     elif args.cmd == "evaluate":
         from .evaluation import Evaluation
-        ev = Evaluation.from_system(system)
+        ev = Evaluation.from_system(system, case=args.case)
+        if args.case:
+            print(f"Sensitivity case: {args.case}\n")
         print(ev.dimension_scores((1, 5)).round(2))
         print("\nPareto front:", ", ".join(ev.pareto_front()))
     elif args.cmd == "dossier":

@@ -14,7 +14,7 @@ def test_round_trip_preserves_system(acod):
     assert s2.alternative_names == acod.alternative_names
     assert [u.name for u in s2.units] == [u.name for u in acod.units]
     assert len(s2.indicator_specs) == len(acod.indicator_specs)
-    assert s2.get_alternative(L).indicators["Process stability"].source == "Table 6"
+    assert s2.get_alternative(L).indicators["Process stability"].source == "Table 7"
     assert hazard_register(s2, CO).equals(hazard_register(acod, CO))
     ev1, ev2 = Evaluation.from_system(acod), Evaluation.from_system(s2)
     pd.testing.assert_frame_equal(ev1.dimension_scores(), ev2.dimension_scores())
@@ -26,7 +26,7 @@ def test_edit_indicator_changes_scores(acod):
     t["indicators"].loc[CO, "GHG score (grid intensity)"] = 5
     s2 = tables_to_system(t)
     ds = Evaluation.from_system(s2).dimension_scores((1, 5))
-    assert ds.loc[CO, "Environmental"] == pytest.approx(3.5)
+    assert ds.loc[CO, "Environmental context"] == pytest.approx(3.5)
 
 
 def test_add_unit_and_blank_rows_ignored(acod):

@@ -4,7 +4,12 @@
 # Indicator scores (ordinal 1-5) reproduce the screening study
 #   Ramonet, F., Cabeza, C., Vance, C., Cabeza, I. "Safe-and-Sustainable-by-Design
 #   screening of anaerobic co-digestion of dairy, cocoa and coffee residues with
-#   manure" (under review), Tables 6-12 and Supplementary Material S2.
+#   manure", Bioresource Technology Reports (revised version R1, under review),
+#   Tables 4, 7, 9, 11, 12 and 13 and Supplementary Material S2.
+# The fourth dimension is an ordinal screening of two country-level indicators
+# (grid carbon intensity and water stress). It is NOT an ISO 14040/44 LCA, so it
+# is called "Environmental context" here, as in the revised study. Calculated LCA
+# results (openLCA, Brightway) can replace it in a later PDCA cycle.
 #
 # Unit inventories, temperatures and pressures are ILLUSTRATIVE placeholders for
 # a farm-scale CSTR plant, chosen to demonstrate the toolbox. Replace them with
@@ -112,7 +117,7 @@ criteria:
   - {indicator: Gas-safety requirements, operator: "<=", threshold: 4, dimension: Inherent safety}
 
 indicator_specs:
-  # Risk and reliability (BioSSbD step 2); weights from Table 6 (normalised by the toolbox)
+  # Risk and reliability (BioSSbD step 2); weights from Table 7 (normalised by the toolbox)
   - {name: Feedstock reliability, dimension: Risk & reliability, scale: [1, 5], ordinal: true, weight: 0.20, step: 2}
   - {name: Process stability, dimension: Risk & reliability, scale: [1, 5], ordinal: true, weight: 0.25, step: 2}
   - {name: Inhibition risk (favourability), dimension: Risk & reliability, scale: [1, 5], ordinal: true, weight: 0.20, step: 2}
@@ -126,9 +131,9 @@ indicator_specs:
   - {name: Sensitivity to design conditions, dimension: Inherent safety, direction: min, scale: [1, 5], ordinal: true, step: 3}
   - {name: Gas-safety requirements, dimension: Inherent safety, direction: min, scale: [1, 5], ordinal: true, step: 3}
   - {name: Ease of inherent safety implementation, dimension: Inherent safety, scale: [1, 5], ordinal: true, step: 3}
-  # Environmental (step 10): country-driven scores
-  - {name: GHG score (grid intensity), dimension: Environmental, scale: [1, 5], ordinal: true, step: 10}
-  - {name: Water score (water stress), dimension: Environmental, scale: [1, 5], ordinal: true, step: 10}
+  # Environmental context screening (step 10): country-level scores, not an LCA
+  - {name: GHG score (grid intensity), dimension: Environmental context, scale: [1, 5], ordinal: true, step: 10}
+  - {name: Water score (water stress), dimension: Environmental context, scale: [1, 5], ordinal: true, step: 10}
   # Economic and social (step 11)
   - {name: Market scale, dimension: Economic, scale: [1, 5], ordinal: true, step: 11}
   - {name: Project feasibility, dimension: Economic, scale: [1, 5], ordinal: true, step: 11}
@@ -165,27 +170,27 @@ alternatives:
         inventory_kg: 0
     risks: *risks
     indicators:
-      Feedstock reliability: {value: 5, evidence: literature, source: Table 6}
-      Process stability: {value: 5, evidence: literature, source: Table 6}
-      Inhibition risk (favourability): {value: 4, evidence: literature, source: Table 6}
-      Operational complexity (favourability): {value: 4, evidence: literature, source: Table 6}
-      Start-up risk (favourability): {value: 3, evidence: literature, source: Table 6}
-      Feedstock complementarity: {value: 5, evidence: literature, source: Table 8}
-      Inherent hazard reduction: {value: 5, evidence: literature, source: Table 8}
-      Low need for pretreatment: {value: 4, evidence: literature, source: Table 8}
-      Process simplification potential: {value: 5, evidence: literature, source: Table 8}
-      Sensitivity to design conditions: {value: 3, evidence: literature, source: Table 8}
-      Gas-safety requirements: {value: 3, evidence: literature, source: Table 8}
-      Ease of inherent safety implementation: {value: 5, evidence: literature, source: Table 8}
-      GHG score (grid intensity): {value: 3, evidence: literature, source: Table 10}
-      Water score (water stress): {value: 5, evidence: literature, source: Table 10}
-      Market scale: {value: 5, evidence: literature, source: Table 11}
-      Project feasibility: {value: 5, evidence: literature, source: Table 11}
-      Economic robustness: {value: 4, evidence: literature, source: Table 11}
-      Workers: {value: 4, evidence: literature, source: Table 12}
-      Community: {value: 4, evidence: literature, source: Table 12}
-      Value chain: {value: 5, evidence: literature, source: Table 12}
-      Society: {value: 4, evidence: literature, source: Table 12}
+      Feedstock reliability: {value: 5, evidence: literature, source: Table 7}
+      Process stability: {value: 5, evidence: literature, source: Table 7}
+      Inhibition risk (favourability): {value: 4, evidence: literature, source: Table 7}
+      Operational complexity (favourability): {value: 4, evidence: literature, source: Table 7}
+      Start-up risk (favourability): {value: 3, evidence: literature, source: Table 7}
+      Feedstock complementarity: {value: 5, evidence: literature, source: Table 9}
+      Inherent hazard reduction: {value: 5, evidence: literature, source: Table 9}
+      Low need for pretreatment: {value: 4, evidence: literature, source: Table 9}
+      Process simplification potential: {value: 5, evidence: literature, source: Table 9}
+      Sensitivity to design conditions: {value: 3, evidence: literature, source: Table 9}
+      Gas-safety requirements: {value: 3, evidence: literature, source: Table 9}
+      Ease of inherent safety implementation: {value: 5, evidence: literature, source: Table 9}
+      GHG score (grid intensity): {value: 3, evidence: literature, source: Table 11}
+      Water score (water stress): {value: 5, evidence: literature, source: Table 11}
+      Market scale: {value: 5, evidence: literature, source: Table 12}
+      Project feasibility: {value: 5, evidence: literature, source: Table 12}
+      Economic robustness: {value: 4, evidence: literature, source: Table 12}
+      Workers: {value: 4, evidence: literature, source: Table 13}
+      Community: {value: 4, evidence: literature, source: Table 13}
+      Value chain: {value: 5, evidence: literature, source: Table 13}
+      Society: {value: 4, evidence: literature, source: Table 13}
 
   - name: Cacao husk + manure
     description: Cacao pod husk co-digested with cattle manure (Brazil; grid 62 g CO2-eq/kWh; water stress 10-20%)
@@ -196,27 +201,27 @@ alternatives:
         inventory_kg: 0
     risks: *risks
     indicators:
-      Feedstock reliability: {value: 3, evidence: literature, source: Table 6}
-      Process stability: {value: 3, evidence: literature, source: Table 6}
-      Inhibition risk (favourability): {value: 3, evidence: literature, source: Table 6}
-      Operational complexity (favourability): {value: 3, evidence: literature, source: Table 6}
-      Start-up risk (favourability): {value: 3, evidence: literature, source: Table 6}
-      Feedstock complementarity: {value: 4, evidence: literature, source: Table 8}
-      Inherent hazard reduction: {value: 3, evidence: literature, source: Table 8}
-      Low need for pretreatment: {value: 3, evidence: literature, source: Table 8}
-      Process simplification potential: {value: 3, evidence: literature, source: Table 8}
-      Sensitivity to design conditions: {value: 4, evidence: literature, source: Table 8}
-      Gas-safety requirements: {value: 3, evidence: literature, source: Table 8}
-      Ease of inherent safety implementation: {value: 3, evidence: literature, source: Table 8}
-      GHG score (grid intensity): {value: 5, evidence: literature, source: Table 10}
-      Water score (water stress): {value: 4, evidence: literature, source: Table 10}
-      Market scale: {value: 4, evidence: literature, source: Table 11}
-      Project feasibility: {value: 3, evidence: literature, source: Table 11}
-      Economic robustness: {value: 3, evidence: literature, source: Table 11}
-      Workers: {value: 3, evidence: literature, source: Table 12}
-      Community: {value: 3, evidence: literature, source: Table 12}
-      Value chain: {value: 4, evidence: literature, source: Table 12}
-      Society: {value: 3, evidence: literature, source: Table 12}
+      Feedstock reliability: {value: 3, evidence: literature, source: Table 7}
+      Process stability: {value: 3, evidence: literature, source: Table 7}
+      Inhibition risk (favourability): {value: 3, evidence: literature, source: Table 7}
+      Operational complexity (favourability): {value: 3, evidence: literature, source: Table 7}
+      Start-up risk (favourability): {value: 3, evidence: literature, source: Table 7}
+      Feedstock complementarity: {value: 4, evidence: literature, source: Table 9}
+      Inherent hazard reduction: {value: 3, evidence: literature, source: Table 9}
+      Low need for pretreatment: {value: 3, evidence: literature, source: Table 9}
+      Process simplification potential: {value: 3, evidence: literature, source: Table 9}
+      Sensitivity to design conditions: {value: 4, evidence: literature, source: Table 9}
+      Gas-safety requirements: {value: 3, evidence: literature, source: Table 9}
+      Ease of inherent safety implementation: {value: 3, evidence: literature, source: Table 9}
+      GHG score (grid intensity): {value: 5, evidence: literature, source: Table 11}
+      Water score (water stress): {value: 4, evidence: literature, source: Table 11}
+      Market scale: {value: 4, evidence: literature, source: Table 12}
+      Project feasibility: {value: 3, evidence: literature, source: Table 12}
+      Economic robustness: {value: 3, evidence: literature, source: Table 12}
+      Workers: {value: 3, evidence: literature, source: Table 13}
+      Community: {value: 3, evidence: literature, source: Table 13}
+      Value chain: {value: 4, evidence: literature, source: Table 13}
+      Society: {value: 3, evidence: literature, source: Table 13}
 
   - name: Coffee husk + manure
     description: Coffee husk co-digested with cattle manure (Mexico; grid 409 g CO2-eq/kWh; water stress 40-80%)
@@ -238,24 +243,37 @@ alternatives:
         structure_score: 1
     risks: *risks
     indicators:
-      Feedstock reliability: {value: 2, evidence: literature, source: Table 6}
-      Process stability: {value: 2, evidence: literature, source: Table 6}
-      Inhibition risk (favourability): {value: 2, evidence: literature, source: Table 6}
-      Operational complexity (favourability): {value: 2, evidence: literature, source: Table 6}
-      Start-up risk (favourability): {value: 2, evidence: literature, source: Table 6}
-      Feedstock complementarity: {value: 3, evidence: literature, source: Table 8}
-      Inherent hazard reduction: {value: 2, evidence: literature, source: Table 8}
-      Low need for pretreatment: {value: 2, evidence: literature, source: Table 8}
-      Process simplification potential: {value: 2, evidence: literature, source: Table 8}
-      Sensitivity to design conditions: {value: 5, evidence: literature, source: Table 8}
-      Gas-safety requirements: {value: 5, evidence: literature, source: Table 8}
-      Ease of inherent safety implementation: {value: 2, evidence: literature, source: Table 8}
-      GHG score (grid intensity): {value: 1, evidence: literature, source: Table 10}
-      Water score (water stress): {value: 2, evidence: literature, source: Table 10}
-      Market scale: {value: 3, evidence: literature, source: Table 11}
-      Project feasibility: {value: 2, evidence: literature, source: Table 11}
-      Economic robustness: {value: 2, evidence: literature, source: Table 11}
-      Workers: {value: 2, evidence: literature, source: Table 12}
-      Community: {value: 2, evidence: literature, source: Table 12}
-      Value chain: {value: 3, evidence: literature, source: Table 12}
-      Society: {value: 2, evidence: literature, source: Table 12}
+      Feedstock reliability: {value: 2, evidence: literature, source: Table 7}
+      Process stability: {value: 2, evidence: literature, source: Table 7}
+      Inhibition risk (favourability): {value: 2, evidence: literature, source: Table 7}
+      Operational complexity (favourability): {value: 2, evidence: literature, source: Table 7}
+      Start-up risk (favourability): {value: 2, evidence: literature, source: Table 7}
+      Feedstock complementarity: {value: 3, evidence: literature, source: Table 9}
+      Inherent hazard reduction: {value: 2, evidence: literature, source: Table 9}
+      Low need for pretreatment: {value: 2, evidence: literature, source: Table 9}
+      Process simplification potential: {value: 2, evidence: literature, source: Table 9}
+      Sensitivity to design conditions: {value: 5, evidence: literature, source: Table 9}
+      Gas-safety requirements: {value: 5, evidence: literature, source: Table 9}
+      Ease of inherent safety implementation: {value: 2, evidence: literature, source: Table 9}
+      GHG score (grid intensity): {value: 1, evidence: literature, source: Table 11}
+      Water score (water stress): {value: 2, evidence: literature, source: Table 11}
+      Market scale: {value: 3, evidence: literature, source: Table 12}
+      Project feasibility: {value: 2, evidence: literature, source: Table 12}
+      Economic robustness: {value: 2, evidence: literature, source: Table 12}
+      Workers: {value: 2, evidence: literature, source: Table 13}
+      Community: {value: 2, evidence: literature, source: Table 13}
+      Value chain: {value: 3, evidence: literature, source: Table 13}
+      Society: {value: 2, evidence: literature, source: Table 13}
+
+# Sensitivity case of the revised study (Table 11, Section 3.4): under a
+# consequential (system-expansion) LCA model the grid criterion rewards displacing
+# a carbon-intensive grid; water-stress scores are unchanged.
+#   Evaluation.from_system(system, case="consequential")
+sensitivity_cases:
+  - name: consequential
+    description: Consequential (system-expansion) model; grid-intensity score reversed, water stress unchanged
+    source: Ramonet et al. (2026), Table 11
+    values:
+      Lactoserum + manure: {GHG score (grid intensity): 3}
+      Cacao husk + manure: {GHG score (grid intensity): 1}
+      Coffee husk + manure: {GHG score (grid intensity): 5}

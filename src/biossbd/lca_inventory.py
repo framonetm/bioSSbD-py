@@ -14,6 +14,14 @@ background processes already contain.
 
 Every amount carries its source; lines without one are reported as ASSUMPTION and
 make the resulting indicators ``evidence="assumed"``.
+
+The inventory is stored in the system YAML under each alternative::
+
+    alternatives:
+      - name: Lactoserum + manure
+        inventory:
+          - {category: transport, process: "Transport, combination truck; diesel powered",
+             process_id: 3a2c...e1, amount: 30, unit: t*km, source: haulage records 2024}
 """
 from __future__ import annotations
 
@@ -33,14 +41,21 @@ COLUMNS: list[str] = ["alternative", "category", "process", "amount", "unit", "s
 GHG_KEYWORDS: tuple[str, ...] = ("climate change", "global warming", "gwp")
 
 
-class InventoryLine(BaseModel):
-    alternative: str
+class InventoryItem(BaseModel):
+    """One input per functional unit of an alternative, as stored in the system YAML."""
+
     category: Literal["material", "transport", "energy", "waste", "other"] = "material"
-    process_id: str
     process: str = ""
+    process_id: str
     amount: float
     unit: str = ""
     source: str = ""
+
+
+class InventoryLine(InventoryItem):
+    """An :class:`InventoryItem` with the alternative it belongs to (one row of the inventory table)."""
+
+    alternative: str
 
     @property
     def is_assumption(self) -> bool:
@@ -80,6 +95,17 @@ def lines_to_frame(lines: Sequence[InventoryLine]) -> pd.DataFrame:
     if not lines:
         return empty_frame()
     return pd.DataFrame([ln.model_dump() for ln in lines])[COLUMNS]
+
+
+def lines_from_system(system: Any) -> list[InventoryLine]:
+    """All inventory lines of an :class:`~biossbd.scoping.SSbDSystem`, alternative by alternative."""
+    return [InventoryLine(alternative=a.name, **item.model_dump()) for a in system.alternatives
+            for item in a.inventory]
+
+
+def items_for(lines: Sequence[InventoryLine], alternative: str) -> list[dict]:
+    """YAML-ready inventory entries of one alternative (without the ``alternative`` key)."""
+    return [ln.model_dump(exclude={"alternative"}) for ln in lines if ln.alternative == alternative]
 
 
 def contributions(lines: Sequence[InventoryLine], unit_impacts: Mapping[str, Sequence[Any]]) -> pd.DataFrame:

@@ -132,6 +132,15 @@ def build_dossier(system: SSbDSystem, mcda: bool = True, robustness_runs: int = 
                 w(f"\nMonte Carlo ({robustness_runs} runs, score and weight perturbation): "
                   "rank acceptability\n\n" + md_table(r.rank_acceptability.round(3)))
                 w("\n" + md_table(r.order_probability.head(5).to_frame().round(3)))
+            if system.sensitivity_cases:
+                w("### 3.6 Sensitivity cases\n")
+                rows = {"base": ev.mcda()}
+                for c in system.sensitivity_cases:
+                    rows[c.name] = Evaluation.from_system(system, case=c.name).mcda()
+                w("Weighted sum (equal dimension weights) under each sensitivity case of the "
+                  "system file:\n\n" + md_table(pd.DataFrame(rows).round(2)))
+                w("\n" + "\n".join(f"- **{c.name}**: {c.description} ({c.source})"
+                                     for c in system.sensitivity_cases) + "\n")
 
         # data quality
         w("## 4. Data quality\n")

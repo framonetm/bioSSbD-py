@@ -108,9 +108,18 @@ biossbd dossier  examples/acod/acod_system.yaml -o acod_dossier.md
 ## Worked example and validation
 
 `examples/acod/` models manure-centred anaerobic co-digestion with cheese whey, cacao husk and coffee husk.
-Its scores come from a published screening study, and `tests/test_evaluation.py` checks that the toolbox
-reproduces that study's dimension scores, all five aggregation rules and the environmental-weight
-threshold exactly. Unit inventories in the example are illustrative placeholders.
+Its scores come from a screening study (Ramonet et al., revised version under review), and the tests check
+that the toolbox reproduces that study's dimension scores, all five aggregation rules, the environmental-weight
+threshold, the feedstock-specific index, the consequential-model results and the Monte Carlo shares of its
+Supplementary Material S2 (`tests/test_evaluation.py`, `tests/test_acod_r1.py`). The fourth dimension of the
+example is an ordinal *environmental context* screening (grid carbon intensity and water stress), not an LCA;
+`examples/acod/lca_openlca.py` shows how a calculated climate-change LCA in openLCA can replace it.
+Unit inventories in the example are illustrative placeholders.
+
+```bash
+biossbd evaluate examples/acod/acod_system.yaml --case consequential   # sensitivity case in the file
+python benchmarks/benchmark.py                                         # timings and memory
+```
 
 ## Tutorials
 
@@ -131,9 +140,9 @@ The `notebooks/` folder doubles as course material:
 
 ## Limitations
 
-Version 0.1 is a screening tool. Verify substance classifications against the ECHA C&L Inventory or current safety data sheets.
+bioSSbD is a screening tool. Verify substance classifications against the ECHA C&L Inventory or current safety data sheets.
 Ordinal scores are comparative, not measurements. The QSDsan and Brightway adapters are experimental; an ADM1-based process model
-of the AcoD example is planned for 0.2.
+of the AcoD example is planned.
 
 ## Citing
 
@@ -143,9 +152,14 @@ The anaerobic co-digestion (AcoD) worked example follows:
 
 - Ramonet, F. (2026). Operationalizing BioSSbD: A safe-and-sustainable-by-design framework for biorefineries.
   *Biofuels, Bioproducts and Biorefining*. <https://doi.org/10.1002/bbb.70178>
-- Ramonet, F., Cabeza, C., Vance, C., Cabeza, I. Safe-and-Sustainable-by-Design of Anaerobic Co-Digestion Systems:
-  Integrating Risk, Reliability, and Life Cycle Sustainability. SSRN preprint (not peer reviewed).
-  <https://ssrn.com/abstract=6963863>
+- Ramonet, F., Cabeza, C., Vance, C., Cabeza, I. Safe-and-Sustainable-by-Design screening of anaerobic co-digestion
+  of dairy, cocoa and coffee residues with manure. *Bioresource Technology Reports* (under review); earlier version
+  as SSRN preprint <https://ssrn.com/abstract=6963863>
+- Ramonet, F., Cabrera-Gonzalez, M., Harasek, M. (2025). Promoting safe operations in biorefineries: a comprehensive
+  safe and sustainable-by-design framework. *Proceedings of the 33rd European Biomass Conference and Exhibition*,
+  464–468. <https://doi.org/10.5071/33rdEUBCE2025-3DO.1.3>
+- Ramonet Marques, F. (2023). *Circular bioeconomy applications in chemical engineering*. PhD thesis, TU Wien.
+  <https://doi.org/10.34726/hss.2023.113861>
 
 ## Licence
 

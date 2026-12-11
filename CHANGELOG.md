@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0 – revised AcoD study, sensitivity cases, inventory in YAML (2026-12-11)
+- Worked example aligned with the revised AcoD screening study (Bioresource Technology Reports, R1):
+  the fourth dimension is renamed **Environmental context** (an ordinal screening of grid carbon intensity
+  and water stress, not an ISO 14040/44 LCA); sources point to the R1 tables (4, 7, 9, 11, 12, 13)
+- Sensitivity cases in the system file (`sensitivity_cases:`, `SensitivityCase`): named sets of indicator
+  values that replace the base values; the example ships the consequential LCA model of the study.
+  `Evaluation.from_system(system, case=...)`, `Evaluation.with_values(...)`, `biossbd evaluate --case`,
+  and a dossier section that compares the cases
+- `Evaluation.robustness(within_concentration=...)` accepts a mapping per dimension; dimensions not in it
+  get a flat Dirichlet, which reproduces the weight scheme of the study's Supplementary Material S2
+- New regression tests (`tests/test_acod_r1.py`): overall and feedstock-specific index (4.40/3.15/2.11),
+  consequential model (4.32/3.02/2.39) and the Monte Carlo shares of S2 at 20,000 runs (100%, 96.5%, 94.5%,
+  99.9%) within 0.5 percentage points
+- Life-cycle inventory stored per alternative in the system YAML (`inventory:`), kept through the GUI tables
+- `benchmarks/benchmark.py`: timings, cold-start and memory of the core workflow on the example
+
+
 ## 0.2.0 – openLCA climate-change example (2026-11-17)
 - Worked example: real climate-change LCA with openLCA 2 and USLCI (`examples/acod/lca_openlca.py`,
   results in `examples/acod/acod_lca_results.yaml`): IPCC AR6 GWP100 mapped to FEDEFL flows, truck delivery,
